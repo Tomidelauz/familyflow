@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Pencil, Trash2, CheckCircle, Circle, ChevronUp, ChevronDown, Search, Filter, Download } from "lucide-react";
 import { useFamilyStore } from "@/store/familyStore";
 import { formatCurrency, getCategoryById } from "@/lib/utils";
-import { HOUSEHOLD_LABELS, EXPENSE_TYPE_COLORS, EXPENSE_TYPE_LABELS } from "@/lib/constants";
+import { getCategories, EXPENSE_TYPE_COLORS, EXPENSE_TYPE_LABELS } from "@/lib/constants";
 import type { Expense } from "@/types";
 
 interface ExpenseTableProps {
@@ -17,7 +17,10 @@ type SortKey = "date" | "amount" | "category";
 type SortDir = "asc" | "desc";
 
 export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
-  const { expenses, deleteExpense, toggleExpensePaid, members } = useFamilyStore();
+  const { expenses, deleteExpense, toggleExpensePaid, members, settings } = useFamilyStore();
+  const categories = getCategories(settings.accountType);
+  const locations = settings.locations;
+  const isBusiness = settings.accountType === "empresa";
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [search, setSearch] = useState("");
@@ -70,9 +73,9 @@ export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
       ...filtered.map((e) => [
         e.date,
         `"${e.description}"`,
-        getCategoryById(e.categoryId).name,
+        getCategoryById(e.categoryId, categories).name,
         e.amount,
-        HOUSEHOLD_LABELS[e.household],
+        locations.find(l => l.id === e.household)?.name ?? e.household,
         members.find((m) => m.id === e.memberId)?.name ?? e.memberId,
         EXPENSE_TYPE_LABELS[e.type],
         e.paid ? "Sí" : "No",
@@ -108,10 +111,10 @@ export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
         </div>
 
         <select className="ff-input ff-select" style={{ flex: "0 1 150px" }} value={filterHousehold} onChange={(e) => setFilterHousehold(e.target.value)}>
-          <option value="all">Todos los hogares</option>
-          <option value="pehuajo">Pehuajó 🏡</option>
-          <option value="laplata">La Plata 🏢</option>
-          <option value="compartido">Compartido 🤝</option>
+          <option value="all">{isBusiness ? "Todas las sedes" : "Todos los lugares"}</option>
+          {locations.map(loc => (
+            <option key={loc.id} value={loc.id}>{loc.icon} {loc.name}</option>
+          ))}
         </select>
 
         <select className="ff-input ff-select" style={{ flex: "0 1 150px" }} value={filterType} onChange={(e) => setFilterType(e.target.value)}>
@@ -122,7 +125,7 @@ export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
         </select>
 
         <select className="ff-input ff-select" style={{ flex: "0 1 160px" }} value={filterMember} onChange={(e) => setFilterMember(e.target.value)}>
-          <option value="all">Toda la familia</option>
+          <option value="all">{isBusiness ? "Todo el personal" : "Toda la familia"}</option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>{m.avatar} {m.name}</option>
           ))}
@@ -172,7 +175,7 @@ export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
               <th onClick={() => toggleSort("category")} style={{ cursor: "pointer", userSelect: "none" }}>
                 <span className="flex items-center gap-1">Categoría <SortIcon col="category" /></span>
               </th>
-              <th>Hogar / Persona</th>
+              <th>{isBusiness ? "Sede / Integrante" : "Ubicación / Persona"}</th>
               <th>Tipo</th>
               <th onClick={() => toggleSort("amount")} style={{ cursor: "pointer", userSelect: "none", textAlign: "right" }}>
                 <span className="flex items-center gap-1 justify-end">Monto <SortIcon col="amount" /></span>
@@ -199,6 +202,8 @@ export default function ExpenseTable({ monthKey, onEdit }: ExpenseTableProps) {
                     onTogglePaid={() => toggleExpensePaid(expense.id)}
                     memberName={members.find((m) => m.id === expense.memberId)?.name ?? expense.memberId}
                     memberAvatar={members.find((m) => m.id === expense.memberId)?.avatar ?? "👤"}
+                    categories={categories}
+                    locations={locations}
                   />
                 ))
               )}
@@ -218,6 +223,8 @@ function ExpenseRow({
   onTogglePaid,
   memberName,
   memberAvatar,
+  categories,
+  locations,
 }: {
   expense: Expense;
   index: number;
@@ -226,8 +233,11 @@ function ExpenseRow({
   onTogglePaid: () => void;
   memberName: string;
   memberAvatar: string;
+  categories: any[];
+  locations: any[];
 }) {
-  const cat = getCategoryById(expense.categoryId);
+  const cat = getCategoryById(expense.categoryId, categories);
+  const location = locations.find(l => l.id === expense.household);
   const typeColor = EXPENSE_TYPE_COLORS[expense.type];
 
   const confirmDelete = () => {
@@ -277,7 +287,7 @@ function ExpenseRow({
       </td>
       <td>
         <div style={{ fontSize: 12, color: "#64748b" }}>
-          {HOUSEHOLD_LABELS[expense.household]}
+          {location?.icon} {location?.name || "Sin ubicación"}
         </div>
         <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 1 }}>
           {memberAvatar} {memberName}

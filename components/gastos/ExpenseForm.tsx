@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Plus, Save } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useFamilyStore } from "@/store/familyStore";
-import { CATEGORIES, HOUSEHOLD_LABELS, EXPENSE_TYPE_LABELS } from "@/lib/constants";
+import { getCategories, EXPENSE_TYPE_LABELS } from "@/lib/constants";
 import type { CategoryId, Household, MemberId, ExpenseType } from "@/types";
 import { getCurrentMonthKey } from "@/lib/utils";
 
@@ -16,7 +16,10 @@ interface ExpenseFormProps {
 }
 
 export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProps) {
-  const { addExpense, updateExpense, expenses, members, activeMonth } = useFamilyStore();
+  const { addExpense, updateExpense, expenses, members, activeMonth, settings } = useFamilyStore();
+
+  const categories = getCategories(settings.accountType);
+  const locations = settings.locations;
 
   const editing = editId ? expenses.find((e) => e.id === editId) : null;
 
@@ -27,11 +30,11 @@ export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProp
 
   const [form, setForm] = useState({
     amount: editing ? String(editing.amount) : "",
-    categoryId: (editing?.categoryId ?? "supermercado") as CategoryId,
+    categoryId: (editing?.categoryId ?? categories[0]?.id ?? "") as CategoryId,
     description: editing?.description ?? "",
     date: editing?.date ?? defaultDate,
-    household: (editing?.household ?? "pehuajo") as Household,
-    memberId: (editing?.memberId ?? "papa") as MemberId,
+    household: (editing?.household ?? locations[0]?.id ?? "") as Household,
+    memberId: (editing?.memberId ?? members[0]?.id ?? "") as MemberId,
     type: (editing?.type ?? "variable") as ExpenseType,
     notes: editing?.notes ?? "",
     paid: editing?.paid ?? false,
@@ -48,7 +51,7 @@ export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProp
     const expenseData = {
       amount,
       categoryId: form.categoryId,
-      description: form.description || (CATEGORIES.find((c) => c.id === form.categoryId)?.name ?? "Gasto"),
+      description: form.description || (categories.find((c) => c.id === form.categoryId)?.name ?? "Gasto"),
       date: form.date,
       household: form.household,
       memberId: form.memberId,
@@ -69,11 +72,11 @@ export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProp
   const resetForm = () =>
     setForm({
       amount: "",
-      categoryId: "supermercado",
+      categoryId: categories[0]?.id ?? "",
       description: "",
       date: defaultDate,
-      household: "pehuajo",
-      memberId: "papa",
+      household: locations[0]?.id ?? "",
+      memberId: members[0]?.id ?? "",
       type: "variable",
       notes: "",
       paid: false,
@@ -124,7 +127,7 @@ export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProp
                 value={form.categoryId}
                 onChange={(e) => setField("categoryId", e.target.value as CategoryId)}
               >
-                {CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.icon} {cat.name}
                   </option>
@@ -161,20 +164,22 @@ export default function ExpenseForm({ isOpen, onClose, editId }: ExpenseFormProp
           {/* Household + Member row */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div className="fl-group">
-              {fieldLabel("Hogar")}
+              {fieldLabel(settings.accountType === "empresa" ? "Sucursal / Lugar" : "Ubicación / Hogar")}
               <select
                 className="ff-input ff-select"
                 value={form.household}
                 onChange={(e) => setField("household", e.target.value as Household)}
               >
-                {Object.entries(HOUSEHOLD_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.icon} {loc.name}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div className="fl-group">
-              {fieldLabel("Persona")}
+              {fieldLabel(settings.accountType === "empresa" ? "Integrante" : "Persona")}
               <select
                 className="ff-input ff-select"
                 value={form.memberId}

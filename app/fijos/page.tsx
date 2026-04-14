@@ -7,7 +7,7 @@ import Header from "@/components/layout/Header";
 import Modal from "@/components/ui/Modal";
 import { Card, EmptyState, Badge } from "@/components/ui/index";
 import { useFamilyStore } from "@/store/familyStore";
-import { CATEGORIES, HOUSEHOLD_LABELS, EXPENSE_TYPE_LABELS } from "@/lib/constants";
+import { getCategories, EXPENSE_TYPE_LABELS } from "@/lib/constants";
 import { formatCurrency, generateId, formatMonthKey } from "@/lib/utils";
 import type { CategoryId, Household, MemberId, FixedExpense } from "@/types";
 
@@ -20,15 +20,17 @@ function FixedForm({
   onClose: () => void;
   editId?: string;
 }) {
-  const { addFixedExpense, updateFixedExpense, fixedExpenses, members } = useFamilyStore();
+  const { addFixedExpense, updateFixedExpense, fixedExpenses, members, settings } = useFamilyStore();
+  const categories = getCategories(settings.accountType);
+  const locations = settings.locations;
   const editing = editId ? fixedExpenses.find((f) => f.id === editId) : null;
 
   const [form, setForm] = useState({
     name: editing?.name ?? "",
     amount: editing ? String(editing.amount) : "",
-    categoryId: (editing?.categoryId ?? "servicios") as CategoryId,
-    household: (editing?.household ?? "pehuajo") as Household,
-    memberId: (editing?.memberId ?? "familia") as MemberId,
+    categoryId: (editing?.categoryId ?? categories[0]?.id ?? "") as CategoryId,
+    household: (editing?.household ?? locations[0]?.id ?? "") as Household,
+    memberId: (editing?.memberId ?? members[0]?.id ?? "") as MemberId,
     dueDay: editing?.dueDay ?? 1,
     notes: editing?.notes ?? "",
     active: editing?.active ?? true,
@@ -112,23 +114,23 @@ function FixedForm({
             <div className="fl-group">
               {label("Categoría")}
               <select className="ff-input ff-select" value={form.categoryId} onChange={(e) => set("categoryId", e.target.value as CategoryId)}>
-                {CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
                 ))}
               </select>
             </div>
             <div className="fl-group">
-              {label("Hogar")}
+              {label(settings.accountType === "empresa" ? "Sucursal / Lugar" : "Ubicación / Hogar")}
               <select className="ff-input ff-select" value={form.household} onChange={(e) => set("household", e.target.value as Household)}>
-                {Object.entries(HOUSEHOLD_LABELS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>{loc.icon} {loc.name}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div className="fl-group">
-            {label("Persona responsable")}
+            {label(settings.accountType === "empresa" ? "Integrante responsable" : "Persona responsable")}
             <select className="ff-input ff-select" value={form.memberId} onChange={(e) => set("memberId", e.target.value as MemberId)}>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>{m.avatar} {m.name}</option>
@@ -155,7 +157,8 @@ function FixedForm({
 }
 
 export default function FijosPage() {
-  const { fixedExpenses, deleteFixedExpense, updateFixedExpense, importFixedToMonth, activeMonth, members } = useFamilyStore();
+  const { fixedExpenses, deleteFixedExpense, updateFixedExpense, importFixedToMonth, activeMonth, members, settings } = useFamilyStore();
+  const categories = getCategories(settings.accountType);
   const [formOpen, setFormOpen] = useState(false);
   const [editId, setEditId] = useState<string | undefined>();
   const [importing, setImporting] = useState(false);
@@ -237,8 +240,9 @@ export default function FijosPage() {
               <div style={{ display: "grid", gap: 10 }}>
                 <AnimatePresence>
                   {fixedExpenses.map((fe, i) => {
-                    const cat = CATEGORIES.find((c) => c.id === fe.categoryId)!;
+                    const cat = categories.find((c) => c.id === fe.categoryId) || categories[categories.length - 1];
                     const member = members.find((m) => m.id === fe.memberId);
+                    const location = settings.locations.find(l => l.id === fe.household);
                     return (
                       <motion.div
                         key={fe.id}
@@ -277,7 +281,7 @@ export default function FijosPage() {
                             )}
                           </div>
                           <div style={{ fontSize: 12, color: "#475569", marginTop: 2 }}>
-                            {cat.icon} {cat.name} · {HOUSEHOLD_LABELS[fe.household]} · {member?.avatar} {member?.name}
+                            {cat.icon} {cat.name} · {location?.icon || "📍"} {location?.name || "Sin ubicación"} · {member?.avatar} {member?.name}
                             {fe.dueDay && ` · Vence día ${fe.dueDay}`}
                           </div>
                         </div>

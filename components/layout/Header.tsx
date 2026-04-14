@@ -44,10 +44,35 @@ export default function Header({ title, subtitle }: HeaderProps) {
       }}
     >
       {/* Title */}
-      <div>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#f1f5f9" }}>{title}</h1>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h1
+          style={{
+            fontSize: 20,
+            fontWeight: 800,
+            color: "#f1f5f9",
+            letterSpacing: "-0.3px",
+            lineHeight: 1.2,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {title}
+        </h1>
         {subtitle && (
-          <p style={{ fontSize: 13, color: "#475569", marginTop: 2 }}>{subtitle}</p>
+          <p
+            style={{
+              fontSize: 12,
+              color: "#475569",
+              marginTop: 3,
+              fontWeight: 400,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {subtitle}
+          </p>
         )}
       </div>
 

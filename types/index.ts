@@ -1,25 +1,10 @@
-export type Household = "pehuajo" | "laplata" | "compartido";
+export type Household = string;
 
-export type MemberId = "papa" | "mama" | "hermano" | "yo" | "familia";
+export type MemberId = string;
 
 export type ExpenseType = "fixed" | "variable" | "extraordinary";
 
-export type CategoryId =
-  | "vivienda"
-  | "servicios"
-  | "supermercado"
-  | "salud"
-  | "educacion"
-  | "transporte"
-  | "telefonia"
-  | "salidas"
-  | "ropa"
-  | "entretenimiento"
-  | "mantenimiento"
-  | "cuotas"
-  | "farmacia"
-  | "mascotas"
-  | "otros";
+export type CategoryId = string;
 
 export interface Category {
   id: CategoryId;
@@ -84,11 +69,19 @@ export interface MonthSnapshot {
   closedAt: string;
 }
 
+export interface Location {
+  id: string;
+  name: string;
+  icon?: string;
+}
+
 export interface AppSettings {
   currency: string;
   currencyLocale: string;
-  theme: "dark";
+  theme: "dark" | "light" | "system";
   familyName: string;
+  accountType: "familia" | "empresa" | "personal" | null;
+  locations: Location[];
 }
 
 export interface FamilyStore {

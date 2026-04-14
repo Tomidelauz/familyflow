@@ -9,7 +9,7 @@ import {
 import { TrendingUp, TrendingDown, AlertCircle, CheckCircle, ArrowRight, Zap } from "lucide-react";
 import { useFamilyStore, selectExpensesByMonth, selectTotalByMonth, selectTotalIncome, selectExpensesByCategory, selectExpensesByHousehold, selectExpensesByMember } from "@/store/familyStore";
 import { formatCurrency, getCategoryById, getMonthLabel, getPreviousMonths, formatMonthKey } from "@/lib/utils";
-import { CATEGORIES, HOUSEHOLD_LABELS, HOUSEHOLD_COLORS } from "@/lib/constants";
+import { getCategories } from "@/lib/constants";
 import StatCard from "@/components/ui/StatCard";
 import { ProgressBar, Card, EmptyState } from "@/components/ui/index";
 import Header from "@/components/layout/Header";
@@ -39,7 +39,11 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 export default function DashboardPage() {
-  const { expenses, members, budgets, activeMonth, fixedExpenses } = useFamilyStore();
+  const { expenses, members, budgets, activeMonth, fixedExpenses, settings } = useFamilyStore();
+
+  const categories = getCategories(settings.accountType);
+  const locations = settings.locations;
+  const isBusiness = settings.accountType === "empresa";
 
   const totalSpent = useMemo(() => selectTotalByMonth(expenses, activeMonth), [expenses, activeMonth]);
   const totalIncome = useMemo(() => selectTotalIncome(members), [members]);
@@ -61,12 +65,12 @@ export default function DashboardPage() {
   const pieData = useMemo(() =>
     Object.entries(byCategory)
       .map(([catId, amount]) => {
-        const cat = getCategoryById(catId as any);
+        const cat = getCategoryById(catId, categories);
         return { name: cat.name, value: amount, color: cat.color, icon: cat.icon };
       })
       .sort((a, b) => b.value - a.value)
       .slice(0, 7),
-    [byCategory]
+    [byCategory, categories]
   );
 
   // Last 6 months bar chart
@@ -77,12 +81,15 @@ export default function DashboardPage() {
     Ingresos: totalIncome,
   }));
 
-  // Household pie
-  const householdData = Object.entries(byHousehold).map(([hh, amount]) => ({
-    name: HOUSEHOLD_LABELS[hh as keyof typeof HOUSEHOLD_LABELS],
-    value: amount,
-    color: HOUSEHOLD_COLORS[hh as keyof typeof HOUSEHOLD_COLORS],
-  }));
+  // Location pie
+  const householdData = Object.entries(byHousehold).map(([hh, amount]) => {
+    const loc = locations.find(l => l.id === hh);
+    return {
+      name: loc?.name || "Sin nombre",
+      value: amount,
+      color: "#6366f1", // Default color for bars
+    };
+  });
 
   // Alert state
   const alertLevel = budgetPct >= 100 ? "danger" : budgetPct >= 80 ? "warning" : "ok";
@@ -120,7 +127,14 @@ export default function DashboardPage() {
         )}
 
         {/* Stat cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16, marginBottom: 24 }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
+            gap: 16,
+            marginBottom: 24,
+          }}
+        >
           <StatCard
             title="Total Gastado"
             value={totalSpent}
@@ -129,11 +143,11 @@ export default function DashboardPage() {
             subtitle={`${monthExpenses.length} gastos este mes`}
           />
           <StatCard
-            title="Ingresos Familiares"
+            title={isBusiness ? "Ingresos Totales" : "Ingresos Integrantes"}
             value={totalIncome}
             icon="💰"
             color="#10b981"
-            subtitle="Total del núcleo familiar"
+            subtitle={isBusiness ? "Proyección de ventas / cobros" : "Total del equipo de integrantes"}
           />
           <StatCard
             title="Ahorro del Mes"
@@ -239,10 +253,10 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          {/* Household breakdown */}
-          <Card title="Por Hogar" subtitle="Pehuajó vs La Plata">
+          {/* Location breakdown */}
+          <Card title={isBusiness ? "Por Sucursal" : "Por Ubicación"} subtitle="Distribución por sede/lugar">
             {householdData.length === 0 ? (
-              <EmptyState icon="🏠" title="Sin datos" description="Agregá gastos con hogar asignado" />
+              <EmptyState icon="🏠" title="Sin datos" description="Agregá gastos con ubicación asignada" />
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <ResponsiveContainer width="100%" height={120}>
@@ -297,7 +311,7 @@ export default function DashboardPage() {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {topCats.map(([catId, amount]) => {
-                  const cat = getCategoryById(catId as any);
+                  const cat = getCategoryById(catId, categories);
                   return (
                     <div key={catId}>
                       <div className="flex justify-between mb-1">

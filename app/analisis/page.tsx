@@ -11,7 +11,7 @@ import Header from "@/components/layout/Header";
 import { Card, EmptyState, ProgressBar } from "@/components/ui/index";
 import { useFamilyStore, selectTotalByMonth, selectExpensesByCategory } from "@/store/familyStore";
 import { formatCurrency, getPreviousMonths, getMonthLabel, getCategoryById, formatMonthKey } from "@/lib/utils";
-import { CATEGORIES } from "@/lib/constants";
+import { getCategories } from "@/lib/constants";
 
 const TOOLTIP_STYLE = {
   background: "#0f1624",
@@ -37,7 +37,10 @@ function CTooltip({ active, payload, label }: any) {
 }
 
 export default function AnalisisPage() {
-  const { expenses, members, budgets, activeMonth } = useFamilyStore();
+  const { expenses, members, budgets, activeMonth, settings } = useFamilyStore();
+  const categories = getCategories(settings.accountType);
+  const isBusiness = settings.accountType === "empresa";
+
   const totalIncome = members.reduce((s, m) => s + m.incomes.reduce((s2, i) => s2 + i.amount, 0), 0);
 
   const last12 = getPreviousMonths(12);
@@ -57,7 +60,7 @@ export default function AnalisisPage() {
 
   // Category radar (current month)
   const byCat = selectExpensesByCategory(expenses, activeMonth);
-  const radarData = CATEGORIES.filter((c) => byCat[c.id]).map((c) => ({
+  const radarData = categories.filter((c) => byCat[c.id]).map((c) => ({
     subject: c.icon + " " + c.name.slice(0, 8),
     value: byCat[c.id] ?? 0,
     fullMark: Math.max(...Object.values(byCat), 1),
@@ -73,7 +76,7 @@ export default function AnalisisPage() {
 
   // Category comparison (current vs prev)
   const prevByCat = selectExpensesByCategory(expenses, prevMonth);
-  const catComparison = CATEGORIES
+  const catComparison = categories
     .filter((c) => byCat[c.id] || prevByCat[c.id])
     .map((c) => ({
       name: c.icon + " " + c.name,
@@ -132,9 +135,9 @@ export default function AnalisisPage() {
               prefix: "Ritmo actual",
             },
             {
-              label: "Tasa de ahorro",
+              label: isBusiness ? "Tasa de ahorro / margen" : "Tasa de ahorro",
               value: `${totalIncome > 0 ? Math.max(0, ((totalIncome - currentTotal) / totalIncome) * 100).toFixed(1) : 0}%`,
-              sub: "del ingreso familiar",
+              sub: isBusiness ? "del volumen de ingresos" : "del ingreso familiar",
               icon: "🐷",
               color: "#10b981",
               prefix: "Este mes",

@@ -10,24 +10,13 @@ import { formatCurrency } from "@/lib/utils";
 
 export default function ConfiguracionPage() {
   const {
-    settings, updateSettings, members, updateMember,
+    settings, updateSettings,
     exportData, importData, resetAll,
     expenses, fixedExpenses, history,
   } = useFamilyStore();
 
   const [familyName, setFamilyName] = useState(settings.familyName);
   const [nameSaved, setNameSaved] = useState(false);
-  const [memberNames, setMemberNames] = useState(() => {
-    const obj: Record<string, string> = {};
-    members.forEach((m) => (obj[m.id] = m.name));
-    return obj;
-  });
-  const [memberRoles, setMemberRoles] = useState(() => {
-    const obj: Record<string, string> = {};
-    members.forEach((m) => (obj[m.id] = m.role));
-    return obj;
-  });
-  const [membersSaved, setMembersSaved] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMsg, setImportMsg] = useState("");
@@ -39,13 +28,6 @@ export default function ConfiguracionPage() {
     setTimeout(() => setNameSaved(false), 2000);
   };
 
-  const handleSaveMembers = () => {
-    members.forEach((m) => {
-      updateMember({ ...m, name: memberNames[m.id] ?? m.name, role: memberRoles[m.id] ?? m.role });
-    });
-    setMembersSaved(true);
-    setTimeout(() => setMembersSaved(false), 2000);
-  };
 
   const handleExport = () => {
     const json = exportData();
@@ -214,69 +196,6 @@ export default function ConfiguracionPage() {
               </div>
             </Card>
           </div>
-
-          {/* Members config */}
-          <Card
-            title="👥 Personalizar Miembros"
-            subtitle="Editá nombres y roles"
-            action={
-              <button
-                className={membersSaved ? "btn-secondary" : "btn-primary"}
-                onClick={handleSaveMembers}
-                style={{ fontSize: 12, padding: "6px 14px" }}
-              >
-                <Save size={12} />
-                {membersSaved ? "✓ Guardado" : "Guardar"}
-              </button>
-            }
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {members.map((member, i) => (
-                <motion.div
-                  key={member.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                  className="p-4 rounded-xl"
-                  style={{ background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.05)" }}
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <div
-                      className="flex items-center justify-center rounded-xl text-2xl"
-                      style={{
-                        width: 44,
-                        height: 44,
-                        background: `${member.color}18`,
-                        border: `1px solid ${member.color}30`,
-                      }}
-                    >
-                      {member.avatar}
-                    </div>
-                    <div style={{ flex: 1, display: "grid", gap: 6 }}>
-                      <input
-                        className="ff-input"
-                        style={{ padding: "6px 10px", fontSize: 14, fontWeight: 600 }}
-                        value={memberNames[member.id] ?? member.name}
-                        onChange={(e) =>
-                          setMemberNames((p) => ({ ...p, [member.id]: e.target.value }))
-                        }
-                        placeholder="Nombre"
-                      />
-                      <input
-                        className="ff-input"
-                        style={{ padding: "6px 10px", fontSize: 12 }}
-                        value={memberRoles[member.id] ?? member.role}
-                        onChange={(e) =>
-                          setMemberRoles((p) => ({ ...p, [member.id]: e.target.value }))
-                        }
-                        placeholder="Rol / Ocupación"
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </Card>
         </div>
 
         {/* Footer */}

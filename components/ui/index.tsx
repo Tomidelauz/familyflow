@@ -94,10 +94,40 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon = "📭", title, description, action }: EmptyStateProps) {
   return (
-    <div className="empty-state">
-      <div className="icon">{icon}</div>
-      <p style={{ fontSize: 16, fontWeight: 600, color: "#475569", marginBottom: 8 }}>{title}</p>
-      {description && <p style={{ fontSize: 14, color: "#334155", maxWidth: 280 }}>{description}</p>}
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "48px 24px",
+        textAlign: "center",
+      }}
+    >
+      <div style={{ fontSize: 40, marginBottom: 14, opacity: 0.45, lineHeight: 1 }}>{icon}</div>
+      <p
+        style={{
+          fontSize: 15,
+          fontWeight: 600,
+          color: "#475569",
+          marginBottom: 6,
+          letterSpacing: "-0.1px",
+        }}
+      >
+        {title}
+      </p>
+      {description && (
+        <p
+          style={{
+            fontSize: 13,
+            color: "#334155",
+            maxWidth: 260,
+            lineHeight: 1.5,
+          }}
+        >
+          {description}
+        </p>
+      )}
       {action && <div style={{ marginTop: 20 }}>{action}</div>}
     </div>
   );
@@ -117,25 +147,54 @@ export function Card({ children, className, style, title, subtitle, action, noPa
   return (
     <div
       className={`glass-card ${className ?? ""}`}
-      style={{ overflow: "hidden", ...style }}
+      style={{
+        // Sin overflow:hidden para que los textos no se recorten
+        ...style,
+      }}
     >
       {(title || action) && (
         <div
-          className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "16px 20px",
+            borderBottom: "1px solid rgba(255,255,255,0.05)",
+            gap: 12,
+          }}
         >
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             {title && (
-              <h3 style={{ fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>{title}</h3>
+              <h3
+                style={{
+                  fontSize: 15,
+                  fontWeight: 700,
+                  color: "#f1f5f9",
+                  letterSpacing: "-0.1px",
+                  lineHeight: 1.3,
+                }}
+              >
+                {title}
+              </h3>
             )}
             {subtitle && (
-              <p style={{ fontSize: 12, color: "#475569", marginTop: 2 }}>{subtitle}</p>
+              <p
+                style={{
+                  fontSize: 12,
+                  color: "#475569",
+                  marginTop: 3,
+                  fontWeight: 400,
+                  lineHeight: 1.4,
+                }}
+              >
+                {subtitle}
+              </p>
             )}
           </div>
-          {action}
+          {action && <div style={{ flexShrink: 0 }}>{action}</div>}
         </div>
       )}
-      <div className={noPadding ? "" : "p-5"}>{children}</div>
+      <div style={noPadding ? undefined : { padding: 20 }}>{children}</div>
     </div>
   );
 }

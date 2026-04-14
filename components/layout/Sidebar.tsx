@@ -17,8 +17,11 @@ import {
   ChevronRight,
   Wallet,
   Zap,
+  LogOut,
+  User,
 } from "lucide-react";
 import { useFamilyStore } from "@/store/familyStore";
+import { useAuth } from "@/contexts/AuthContext";
 import { formatMonthKey } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +39,7 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { sidebarCollapsed, setSidebarCollapsed, activeMonth, settings } = useFamilyStore();
+  const { user, logout } = useAuth();
 
   return (
     <motion.aside
@@ -105,12 +109,17 @@ export default function Sidebar() {
       <nav className="flex-1 px-2 space-y-1 overflow-y-auto overflow-x-hidden">
         {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
+          let label = item.label;
+          if (item.href === "/familia") {
+            label = settings.accountType === "empresa" ? "Integrantes" : "Familia";
+          }
+          
           return (
             <Link key={item.href} href={item.href}>
               <motion.div
                 whileHover={{ x: sidebarCollapsed ? 0 : 2 }}
                 className={cn("sidebar-item", isActive && "active")}
-                title={sidebarCollapsed ? item.label : undefined}
+                title={sidebarCollapsed ? label : undefined}
               >
                 <span className="icon flex-shrink-0">
                   <item.icon size={18} />
@@ -123,7 +132,7 @@ export default function Sidebar() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.15 }}
                     >
-                      {item.label}
+                      {label}
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -132,6 +141,80 @@ export default function Sidebar() {
           );
         })}
       </nav>
+
+      {/* User info + logout */}
+      <AnimatePresence>
+        {!sidebarCollapsed ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="mx-3 mb-3 p-3 rounded-xl flex items-center gap-2"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 8,
+                background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <User size={14} color="white" />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#f1f5f9", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {user?.displayName || user?.username || "Usuario"}
+              </div>
+              <div style={{ fontSize: 10, color: "#475569" }}>Cuenta activa</div>
+            </div>
+            <button
+              onClick={logout}
+              title="Cerrar sesión"
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: "#475569",
+                padding: 4,
+                borderRadius: 6,
+                display: "flex",
+                transition: "color 0.2s",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#f87171")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#475569")}
+            >
+              <LogOut size={14} />
+            </button>
+          </motion.div>
+        ) : (
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={logout}
+            title="Cerrar sesión"
+            className="m-3 mt-0 flex items-center justify-center rounded-lg transition-all"
+            style={{
+              height: 36,
+              width: "calc(100% - 24px)",
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.06)",
+              color: "#475569",
+              cursor: "pointer",
+            }}
+          >
+            <LogOut size={16} />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* Collapse toggle */}
       <button

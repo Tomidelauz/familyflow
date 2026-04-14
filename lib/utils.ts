@@ -2,8 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, parseISO, startOfMonth, endOfMonth } from "date-fns";
 import { es } from "date-fns/locale";
-import type { CategoryId } from "@/types";
-import { CATEGORIES } from "./constants";
+import type { CategoryId, Category } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -41,8 +40,8 @@ export function getMonthBounds(monthKey: string) {
   };
 }
 
-export function getCategoryById(id: CategoryId) {
-  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[CATEGORIES.length - 1];
+export function getCategoryById(id: CategoryId, categories: Category[]) {
+  return categories.find((c) => c.id === id) ?? categories[categories.length - 1];
 }
 
 export function generateId(): string {

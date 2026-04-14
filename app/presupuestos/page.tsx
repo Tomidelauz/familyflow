@@ -7,22 +7,25 @@ import Header from "@/components/layout/Header";
 import { Card, ProgressBar, EmptyState } from "@/components/ui/index";
 import { useFamilyStore, selectTotalByMonth, selectExpensesByCategory } from "@/store/familyStore";
 import { formatCurrency, formatMonthKey, getCategoryById } from "@/lib/utils";
-import { CATEGORIES, HOUSEHOLD_LABELS } from "@/lib/constants";
+import { getCategories } from "@/lib/constants";
 import type { CategoryId } from "@/types";
 
 export default function PresupuestosPage() {
-  const { budgets, setBudget, activeMonth, expenses, members } = useFamilyStore();
+  const { budgets, setBudget, activeMonth, expenses, members, settings } = useFamilyStore();
+  
+  const categories = getCategories(settings.accountType);
 
   const currentBudget = budgets.find((b) => b.monthKey === activeMonth);
   const totalSpent = selectTotalByMonth(expenses, activeMonth);
   const byCat = selectExpensesByCategory(expenses, activeMonth);
 
   const totalIncome = members.reduce((s, m) => s + m.incomes.reduce((s2, i) => s2 + i.amount, 0), 0);
+  const isBusiness = settings.accountType === "empresa";
 
   const [totalBudget, setTotalBudget] = useState(String(currentBudget?.total ?? ""));
   const [catBudgets, setCatBudgets] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};
-    CATEGORIES.forEach((c) => {
+    categories.forEach((c) => {
       init[c.id] = String(currentBudget?.byCategory?.[c.id] ?? "");
     });
     return init;
@@ -52,12 +55,19 @@ export default function PresupuestosPage() {
 
   const recommendations = useMemo(() => {
     if (totalIncome <= 0) return [];
+    if (isBusiness) {
+        return [
+          { label: "60% — Costos Operativos", amount: totalIncome * 0.6, color: "#6366f1" },
+          { label: "25% — Reinversión / Stock", amount: totalIncome * 0.25, color: "#10b981" },
+          { label: "15% — Fondo de Reserva", amount: totalIncome * 0.15, color: "#f59e0b" },
+        ];
+    }
     return [
       { label: "50% — Necesidades básicas", amount: totalIncome * 0.5, color: "#6366f1" },
       { label: "30% — Gastos personales", amount: totalIncome * 0.3, color: "#10b981" },
       { label: "20% — Ahorro / emergencias", amount: totalIncome * 0.2, color: "#f59e0b" },
     ];
-  }, [totalIncome]);
+  }, [totalIncome, isBusiness]);
 
   return (
     <div>
@@ -140,7 +150,7 @@ export default function PresupuestosPage() {
                 </div>
                 {totalIncome > 0 && (
                   <p style={{ fontSize: 11, color: "#475569", marginTop: 4 }}>
-                    💡 Ingresos familiares: {formatCurrency(totalIncome)} · Recomendado: {formatCurrency(totalIncome * 0.8)}
+                    💡 {isBusiness ? "Ingresos proyectados" : "Ingresos integrantes"}: {formatCurrency(totalIncome)} · Recomendado: {formatCurrency(totalIncome * (isBusiness ? 0.85 : 0.8))}
                   </p>
                 )}
               </div>
@@ -150,7 +160,7 @@ export default function PresupuestosPage() {
               <p style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8" }}>Presupuesto por categoría (opcional)</p>
 
               <div style={{ display: "grid", gap: 8, maxHeight: 380, overflowY: "auto" }}>
-                {CATEGORIES.map((cat) => {
+                {categories.map((cat) => {
                   const spent = byCat[cat.id] ?? 0;
                   const limit = parseFloat(catBudgets[cat.id].replace(",", ".")) || 0;
                   const pct = limit > 0 ? (spent / limit) * 100 : 0;
@@ -228,7 +238,7 @@ export default function PresupuestosPage() {
             {/* Category progress vs budget */}
             <Card title="Progreso por Categoría" subtitle="Gasto actual vs límite definido">
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {CATEGORIES.filter((c) => byCat[c.id] || (parseFloat(catBudgets[c.id]) > 0)).map((cat) => {
+                {categories.filter((c) => byCat[c.id] || (parseFloat(catBudgets[c.id]) > 0)).map((cat) => {
                   const spent = byCat[cat.id] ?? 0;
                   const limit = currentBudget?.byCategory?.[cat.id] ?? 0;
                   const pct = limit > 0 ? (spent / limit) * 100 : 0;

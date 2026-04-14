@@ -7,9 +7,15 @@ import Header from "@/components/layout/Header";
 import { useFamilyStore } from "@/store/familyStore";
 import { formatCurrency, formatMonthKey, getCategoryById } from "@/lib/utils";
 import { Card, EmptyState, ProgressBar } from "@/components/ui/index";
-import type { MonthSnapshot } from "@/types";
+import { getCategories } from "@/lib/constants";
+import type { MonthSnapshot, Category, Location } from "@/types";
 
-function SnapshotCard({ snapshot }: { snapshot: MonthSnapshot }) {
+function SnapshotCard({ snapshot, categories, locations, isBusiness }: { 
+  snapshot: MonthSnapshot, 
+  categories: Category[], 
+  locations: Location[],
+  isBusiness: boolean
+}) {
   const [expanded, setExpanded] = useState(false);
   const totalSpent = snapshot.expenses.reduce((s, e) => s + e.amount, 0);
   const budgetPct = snapshot.budgets.total > 0 ? (totalSpent / snapshot.budgets.total) * 100 : 0;
@@ -110,7 +116,7 @@ function SnapshotCard({ snapshot }: { snapshot: MonthSnapshot }) {
                     .sort(([, a], [, b]) => b - a)
                     .slice(0, 6)
                     .map(([catId, amount]) => {
-                      const cat = getCategoryById(catId as any);
+                      const cat = getCategoryById(catId, categories);
                       return (
                         <div key={catId} className="flex items-center justify-between mb-2">
                           <span style={{ fontSize: 12, color: "#94a3b8" }}>{cat.icon} {cat.name}</span>
@@ -120,15 +126,18 @@ function SnapshotCard({ snapshot }: { snapshot: MonthSnapshot }) {
                     })}
                 </div>
                 <div>
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 10 }}>Por hogar</p>
-                  {Object.entries(byHH).map(([hh, amount]) => (
-                    <div key={hh} className="flex justify-between mb-2">
-                      <span style={{ fontSize: 12, color: "#94a3b8" }}>
-                        {hh === "pehuajo" ? "Pehuajó 🏡" : hh === "laplata" ? "La Plata 🏢" : "Compartido 🤝"}
-                      </span>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: "#6366f1" }}>{formatCurrency(amount)}</span>
-                    </div>
-                  ))}
+                  <p style={{ fontSize: 12, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 10 }}>{isBusiness ? "Por Sede" : "Por Lugar"}</p>
+                  {Object.entries(byHH).map(([hh, amount]) => {
+                    const loc = locations.find(l => l.id === hh);
+                    return (
+                      <div key={hh} className="flex justify-between mb-2">
+                        <span style={{ fontSize: 12, color: "#94a3b8" }}>
+                          {loc?.icon} {loc?.name || hh}
+                        </span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: "#6366f1" }}>{formatCurrency(amount)}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -140,7 +149,10 @@ function SnapshotCard({ snapshot }: { snapshot: MonthSnapshot }) {
 }
 
 export default function HistorialPage() {
-  const { history, expenses, activeMonth, closeMonth } = useFamilyStore();
+  const { history, expenses, activeMonth, closeMonth, settings } = useFamilyStore();
+  const categories = getCategories(settings.accountType);
+  const locations = settings.locations;
+  const isBusiness = settings.accountType === "empresa";
 
   const handleCloseCurrent = () => {
     if (confirm(`¿Cerrar el mes ${formatMonthKey(activeMonth)} y archivarlo en el historial?`)) {
@@ -182,7 +194,13 @@ export default function HistorialPage() {
               {history.length} {history.length === 1 ? "mes archivado" : "meses archivados"}
             </p>
             {history.map((snapshot) => (
-              <SnapshotCard key={snapshot.monthKey} snapshot={snapshot} />
+              <SnapshotCard 
+                key={snapshot.monthKey} 
+                snapshot={snapshot} 
+                categories={categories}
+                locations={locations}
+                isBusiness={isBusiness}
+              />
             ))}
           </div>
         )}
