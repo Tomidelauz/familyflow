@@ -25,10 +25,14 @@
   --glow-emerald: rgba(16, 185, 129, 0.15);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* El reset va en la capa base: fuera de una capa le gana a las utilidades
+   de Tailwind 4 y anula los p-*, m-* y gap de toda la app. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {

@@ -12,7 +12,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, dataLoading } = useAuth();
-  const { sidebarCollapsed } = useFamilyStore();
+  const { sidebarCollapsed, setSidebarCollapsed } = useFamilyStore();
   const [showBypass, setShowBypass] = React.useState(false);
 
   // Mostrar botón de escape si tarda más de 5s
@@ -24,6 +24,11 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       setShowBypass(false);
     }
   }, [loading]);
+
+  // En el celular el menú arranca plegado: abierto tapa más de la mitad de la pantalla
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setSidebarCollapsed(true);
+  }, [setSidebarCollapsed]);
 
   const isAuthPage = pathname.startsWith("/login");
 
