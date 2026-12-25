@@ -68,10 +68,6 @@ store/        Estado de la app
 types/        Tipos de TypeScript
 ```
 
-## Proyecto relacionado
-
-[familyflow-whatsapp-bot](https://github.com/Tomidelauz/familyflow-whatsapp-bot) carga gastos y consulta el mes desde un chat de WhatsApp.
-
 ---
 
 Hecho por [Tomás de la Uz](https://github.com/Tomidelauz).
