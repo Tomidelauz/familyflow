@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Target, Save } from "lucide-react";
 import Header from "@/components/layout/Header";
@@ -31,6 +31,16 @@ export default function PresupuestosPage() {
     return init;
   });
   const [saved, setSaved] = useState(false);
+
+  // Los datos llegan de la base después de abrir la pantalla: sin esto el
+  // formulario quedaba vacío y al guardar borraba el presupuesto del mes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTotalBudget(String(currentBudget?.total ?? ""));
+    setCatBudgets(
+      Object.fromEntries(categories.map((c) => [c.id, String(currentBudget?.byCategory?.[c.id] ?? "")]))
+    );
+  }, [currentBudget, categories]);
 
   const handleSave = () => {
     const total = parseFloat(totalBudget.replace(",", ".")) || 0;
@@ -100,7 +110,7 @@ export default function PresupuestosPage() {
 
             <ProgressBar value={totalSpent} max={currentBudget.total} color="#6366f1" height={12} animated showLabel />
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 20 }}>
+            <div className="cols-3" style={{ display: "grid", gap: 16, marginTop: 20 }}>
               {[
                 { label: "Presupuesto", value: formatCurrency(currentBudget.total), color: "#6366f1" },
                 { label: "Gastado", value: formatCurrency(totalSpent), color: "#f43f5e" },
@@ -115,7 +125,7 @@ export default function PresupuestosPage() {
           </motion.div>
         ) : null}
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "start" }}>
+        <div className="cols-2" style={{ display: "grid", gap: 20, alignItems: "start" }}>
           {/* Budget form */}
           <Card
             title="Configurar Presupuesto"

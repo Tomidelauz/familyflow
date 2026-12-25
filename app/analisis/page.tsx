@@ -108,7 +108,7 @@ export default function AnalisisPage() {
 
       <div style={{ padding: 24 }}>
         {/* KPI row */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
+        <div className="cols-4" style={{ display: "grid", gap: 16, marginBottom: 24 }}>
           {[
             {
               label: "vs mes anterior",
@@ -179,7 +179,7 @@ export default function AnalisisPage() {
         </Card>
 
         {/* Bar comparison */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+        <div className="cols-2" style={{ display: "grid", gap: 20, marginBottom: 20 }}>
           <Card title="Comparativa por Categoría" subtitle={`${formatMonthKey(activeMonth)} vs mes anterior`}>
             {catComparison.length === 0 ? (
               <EmptyState icon="📊" title="Sin datos para comparar" />

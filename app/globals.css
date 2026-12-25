@@ -552,3 +552,23 @@ body {
     font-size: 13px;
   }
 }
+
+/* Grillas que se acomodan solas en pantallas chicas */
+.cols-2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cols-3,
+.cols-4 {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+@media (min-width: 900px) {
+  .cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

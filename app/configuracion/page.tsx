@@ -78,7 +78,7 @@ export default function ConfiguracionPage() {
 
       <div style={{ padding: 24 }}>
         {/* Stats overview */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
+        <div className="cols-4" style={{ display: "grid", gap: 16, marginBottom: 24 }}>
           {[
             { label: "Gastos cargados", value: String(totalExpenses), icon: "📊" },
             { label: "Gastos fijos", value: String(totalFixed), icon: "📌" },
@@ -93,7 +93,7 @@ export default function ConfiguracionPage() {
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, alignItems: "start" }}>
+        <div className="cols-2" style={{ display: "grid", gap: 20, alignItems: "start" }}>
           {/* General settings */}
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <Card

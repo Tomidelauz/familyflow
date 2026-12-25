@@ -188,7 +188,7 @@ export default function FijosPage() {
 
       <div style={{ padding: 24 }}>
         {/* Stats */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+        <div className="cols-3" style={{ display: "grid", gap: 16, marginBottom: 24 }}>
           {[
             { label: "Total mensual fijo", value: formatCurrency(totalFixed), icon: "📌", color: "#6366f1" },
             { label: "Gastos activos", value: String(activeCount), icon: "✅", color: "#10b981", isMoney: false },

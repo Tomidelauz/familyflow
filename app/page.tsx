@@ -202,7 +202,7 @@ export default function DashboardPage() {
         )}
 
         {/* Charts row */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+        <div className="cols-2" style={{ display: "grid", gap: 20, marginBottom: 20 }}>
           {/* Pie chart */}
           <Card title="Gastos por Categoría" subtitle="Distribución del mes actual">
             {pieData.length === 0 ? (
@@ -303,7 +303,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Bottom row */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        <div className="cols-2" style={{ display: "grid", gap: 20 }}>
           {/* Top categories */}
           <Card title="Top Categorías" subtitle="Mayor gasto este mes">
             {topCats.length === 0 ? (

@@ -109,7 +109,7 @@ function SnapshotCard({ snapshot, categories, locations, isBusiness }: {
               )}
 
               {/* Category breakdown */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="cols-2" style={{ display: "grid", gap: 16 }}>
                 <div>
                   <p style={{ fontSize: 12, fontWeight: 600, color: "#475569", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 10 }}>Por categoría</p>
                   {Object.entries(byCat)
